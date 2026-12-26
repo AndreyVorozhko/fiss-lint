@@ -10,7 +10,7 @@ The utility verifies the physical structure of the `FISS/` directory, the integr
 
 ## Features
 
-- **Deterministic FISS v1.0.0 Rule Coverage:** 17 active mechanical validation rules plus 1 deprecated rule ID (`FISS-R001` through `FISS-R018`, with `FISS-R017` deprecated) spanning root structure, navigation, overrides, link integrity, domain classification, and agent entry points.
+- **Deterministic FISS v1.0.0 Rule Coverage:** 18 mechanical validation rules (`FISS-R001` through `FISS-R018`) spanning root structure, navigation, overrides, link integrity, domain classification, agent entry points, and recommended file size.
 - **Machine-Readable Diagnostics:** Structured JSON output (`--format json`) with injected SemVer version in the `summary` block for CI/CD pipelines and automated tooling.
 - **Strict Verification Mode (`--strict`):** Escalates any warning (`Warning`) to a non-zero exit code `1`.
 - **Zero Runtime Dependencies:** Pure Go compiled without CGO (`CGO_ENABLED=0`).
@@ -167,7 +167,7 @@ When no violations are detected, the `issues` array is empty and summary counter
 
 ## Deterministic Rules Catalog (FISS-R001 — FISS-R018)
 
-`fiss-lint` documents 17 active deterministic rules (plus 1 deprecated ID, `FISS-R017`) defined in the FISS v1.0.0 specification:
+`fiss-lint` documents 18 deterministic rules defined in the FISS v1.0.0 specification:
 
 | Rule ID | Severity | Category | Normative Requirement |
 |---|---|---|---|
@@ -187,7 +187,7 @@ When no violations are detected, the `issues` array is empty and summary counter
 | `FISS-R014` | Error | State Registry | Registries of state items in `FISS/state/` (such as ADRs, risks, open questions) MUST NOT be scattered loosely; they MUST be structured as composite areas with `INDEX.md` or consolidated single files. |
 | `FISS-R015` | Error | Derivation Syntax | Derived knowledge MUST use the exact non-localized marker `Derived from:` as a dedicated line or block followed by a Markdown link or list of Markdown links. Local source links MUST resolve to existing physical files (external links are not verified locally). |
 | `FISS-R016` | Error | HMM Derivation | Every content material in `FISS/human/hmm/` (and `FISS/human/hmm.md`) MUST be explicitly marked as derived (`Derived from:`) and link to source materials; non-Markdown assets use a wrapper `.md` document with `Derived from:`. |
-| `FISS-R017` | Deprecated | Override Routing | *(Prohibition removed in updated FISS v1.0.0.)* Override paths, navigation, and `Read when:` conditions MAY name the overridden skill or external mechanism; grouping by subject is RECOMMENDED when a rule applies across multiple mechanisms. |
+| `FISS-R017` | Warning | File Size | Markdown files inside `FISS/` SHOULD NOT exceed 32 KiB (32,768 bytes) to keep agent context focused and encourage splitting large single-file areas into composite areas. |
 | `FISS-R018` | Error | Handoff Validity | The resolved FISS handoff state artifact (not an operational task artifact) MUST declare a valid `fiss synchronization` state (`synchronized`, `pending`, or `unresolved`) and identify the current work item. |
 
 ---

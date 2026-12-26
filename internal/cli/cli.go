@@ -38,7 +38,7 @@ FISS Rules Summary:
   FISS-R014  [Error]    State Registry: Registries in FISS/state/ MUST be composite areas with INDEX.md or consolidated single files.
   FISS-R015  [Error]    Derivation Syntax: Derived knowledge MUST use Derived from: as a dedicated line/block with Markdown source links (local links MUST resolve).
   FISS-R016  [Error]    HMM Derivation: Every content material in FISS/human/hmm/ MUST be marked with Derived from: (non-Markdown assets via wrapper .md).
-  FISS-R017  [Deprecated] Override Routing: Naming skills or external mechanisms in FISS/overrides/ is permitted; grouping by subject is RECOMMENDED for shared rules.
+  FISS-R017  [Warning]  File Size: Markdown files inside FISS/ SHOULD not exceed 32 KiB (32,768 bytes); consider splitting larger files into composite areas.
   FISS-R018  [Error]    Handoff Validity: The resolved handoff state artifact MUST declare a valid synchronization state (synchronized, pending, or unresolved) and work item.
 `
 

@@ -29,6 +29,7 @@ fiss-lint/
 │   ├── model/                # Core domain types (Issue, Report, Severity, BuildInfo)
 │   └── linter/               # Rule evaluation engine, file checks, and nav parsing
 │       ├── agents.go         # Agent instruction file discovery and FISS-R010 directive validation (AGENTS.md, CLAUDE.md, .cursorrules, QWEN.md)
+│       ├── filesize.go       # Recommended maximum Markdown file size check (FISS-R017, 32 KiB)
 │       ├── integrity.go      # Link integrity, case-sensitive FS checks, bare directories (FISS-R006)
 │       ├── linter.go         # Core engine and sequential pipeline orchestration
 │       ├── links.go          # Root index link checks (FISS-R003, FISS-R011)
@@ -72,7 +73,8 @@ The validation engine (`internal/linter`) executes a sequential, deterministic p
 - `FISS-R009` (Error): If `FISS/overrides/` exists, it MUST contain `INDEX.md`, root `FISS/INDEX.md` MUST link to it, and the link MUST require reading before using any external mechanism (including agent skills).
 - `FISS-R010` (Error): If `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, or `QWEN.md` exists in project root, it MUST direct agents to `FISS/INDEX.md`.
 - `FISS-R011` (Warning): `FISS/INDEX.md` should contain a reference to the official standard website (`https://fiss.vorozhko.ru`) or official GitHub mirror (`https://github.com/AndreyVorozhko/fiss`).
-*(Subsequent rules FISS-R012–R018 are scheduled for implementation in upcoming stories).*
+- `FISS-R017` (Warning): Markdown files inside `FISS/` should not exceed 32 KiB (32,768 bytes) to keep agent context focused and encourage decomposing large files into composite areas (`internal/linter/filesize.go`).
+*(Subsequent rules FISS-R012–R016 and FISS-R018 are scheduled for implementation in upcoming stories).*
 
 ## CLI Interface & Behavior
 - **Invocation:** `fiss-lint [flags] [target_path]`

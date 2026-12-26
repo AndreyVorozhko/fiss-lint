@@ -5,7 +5,6 @@ This registry defines the mechanical validation rules enforced by `fiss-lint` ba
 ## Severity Classification
 - **Error:** Triggered by violations of normative `MUST`, `MUST NOT`, or `REQUIRED` requirements. Produces exit code `1`.
 - **Warning:** Triggered by deviations from `SHOULD`, `SHOULD NOT`, or `RECOMMENDED` practices. Produces exit code `0` by default, or `1` under `--strict`.
-- **Deprecated:** Retained for rule-ID stability after the underlying prohibition was removed from FISS v1.0.0.
 
 ## Rule Table
 
@@ -27,7 +26,7 @@ This registry defines the mechanical validation rules enforced by `fiss-lint` ba
 | `FISS-R014` | Error | State Registry | Registries of state items in `FISS/state/` (such as ADRs, risks, open questions) MUST NOT be scattered loosely; they MUST be structured as composite areas with `INDEX.md` or consolidated single files. |
 | `FISS-R015` | Error | Derivation Syntax | Derived knowledge MUST use the exact non-localized marker `Derived from:` as a dedicated line or block followed by a Markdown link or list of Markdown links. Local source links MUST resolve to existing physical files (external links are not checked locally). |
 | `FISS-R016` | Error | HMM Derivation | Every content material in `FISS/human/hmm/` (and `FISS/human/hmm.md`) MUST be explicitly marked as derived (`Derived from:`) and link to source materials; non-Markdown assets MUST use a wrapper `.md` document with `Derived from:`. |
-| `FISS-R017` | Deprecated | Override Routing | *(Prohibition removed in updated FISS v1.0.0.)* Override paths, navigation entries, and `Read when:` conditions MAY explicitly name the overridden skill or external mechanism; grouping by subject is RECOMMENDED when a rule applies across multiple mechanisms. |
+| `FISS-R017` | Warning | File Size | Markdown files inside `FISS/` SHOULD NOT exceed 32 KiB (32,768 bytes) to preserve agent context efficiency and encourage splitting large single-file areas into composite areas. |
 | `FISS-R018` | Error | Handoff Validity | The resolved FISS handoff state artifact (a state artifact of the intellectual space, not an operational task artifact) MUST declare a valid `fiss synchronization` state (`synchronized`, `pending`, or `unresolved`) and identify the current work item. |
 
 ## Formatting Invariants for `FISS-R005`
