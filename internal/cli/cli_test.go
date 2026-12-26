@@ -266,7 +266,7 @@ func TestRun(t *testing.T) {
 			info:         testBuildInfo,
 			expectedCode: 1,
 			stdoutContains: []string{
-				"[ERROR] [FISS-R009] FISS/INDEX.md:6: read condition for overrides must require reading before skill usage",
+				"[ERROR] [FISS-R009] FISS/INDEX.md:6: read condition for overrides must require reading before using any external mechanism (including agent skills)",
 			},
 		},
 		{

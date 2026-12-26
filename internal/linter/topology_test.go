@@ -625,7 +625,7 @@ func TestCheckOverridesRule_InvalidCondition(t *testing.T) {
 
 	var foundBadCond bool
 	for _, iss := range report.Issues {
-		if iss.RuleID == "FISS-R009" && iss.Message == "read condition for overrides must require reading before skill usage" {
+		if iss.RuleID == "FISS-R009" && iss.Message == "read condition for overrides must require reading before using any external mechanism (including agent skills)" {
 			foundBadCond = true
 		}
 	}
@@ -634,4 +634,80 @@ func TestCheckOverridesRule_InvalidCondition(t *testing.T) {
 	}
 }
 
+func TestCheckOverridesRule_ValidExternalMechanismCondition(t *testing.T) {
+	tempDir := t.TempDir()
+	fissDir := filepath.Join(tempDir, "FISS")
+	overridesDir := filepath.Join(fissDir, "overrides")
+	if err := os.MkdirAll(overridesDir, 0755); err != nil {
+		t.Fatal(err)
+	}
 
+	rootIndex := `# Root Index
+- [Bootstrap](BOOTSTRAP.md)
+  Read when: always
+- [Overrides](overrides/INDEX.md)
+  Read when: using or preparing to use any external mechanism.
+`
+	if err := os.WriteFile(filepath.Join(fissDir, "INDEX.md"), []byte(rootIndex), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(overridesDir, "INDEX.md"), []byte("# Overrides\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	report := model.NewReport()
+	if err := checkOverridesRule(tempDir, report); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if report.ErrorsCount() != 0 {
+		t.Errorf("expected 0 errors for external mechanism trigger, got %d: %v", report.ErrorsCount(), report.Issues)
+	}
+}
+
+func TestLint_SkillNamedOverrideAndNestedContainers(t *testing.T) {
+	tempDir := t.TempDir()
+	fissDir := filepath.Join(tempDir, "FISS")
+	skillsOverrideDir := filepath.Join(fissDir, "overrides", "skills")
+	frontendDir := filepath.Join(fissDir, "knowledge", "project", "frontend")
+	if err := os.MkdirAll(skillsOverrideDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(frontendDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+
+	rootIndex := `# Root Index
+- [Bootstrap](BOOTSTRAP.md)
+  Read when: beginning work on the project.
+- [Project Overrides](overrides/INDEX.md)
+  Read when: using or preparing to use any external mechanism.
+- [Frontend Common Rules](knowledge/project/frontend/common-rules.md)
+  Read when: modifying frontend code.
+- [FISS Standard](https://fiss.vorozhko.ru/v1.0.0/llms.txt)
+  Read when: verifying conformance.
+`
+	overridesIndex := `# Project Overrides
+- [Writing Plans](skills/writing-plans.md)
+  Read when: using the writing-plans skill.
+`
+	files := map[string]string{
+		filepath.Join(fissDir, "INDEX.md"):               rootIndex,
+		filepath.Join(fissDir, "BOOTSTRAP.md"):           "# Bootstrap\n",
+		filepath.Join(fissDir, "overrides", "INDEX.md"):  overridesIndex,
+		filepath.Join(skillsOverrideDir, "writing-plans.md"): "# Writing Plans\n",
+		filepath.Join(frontendDir, "common-rules.md"):    "# Frontend Common Rules\n",
+	}
+	for path, content := range files {
+		if err := os.WriteFile(path, []byte(content), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	report, err := New().Lint(tempDir)
+	if err != nil {
+		t.Fatalf("unexpected lint error: %v", err)
+	}
+	if report.ErrorsCount() != 0 || report.WarningsCount() != 0 {
+		t.Errorf("expected 0 errors and 0 warnings, got %d errors / %d warnings: %v", report.ErrorsCount(), report.WarningsCount(), report.Issues)
+	}
+}

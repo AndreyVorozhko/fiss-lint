@@ -5,11 +5,11 @@ Entry point to the intellectual space of the `fiss-lint` project.
 - [Baseline Context](BOOTSTRAP.md)
   Read when: read always before beginning work on the project.
 - [Project Overrides](overrides/INDEX.md)
-  Read when: before using any skill or executing skill-governed workflows.
+  Read when: using or preparing to use any external mechanism (including agent skills).
 - [Standard Specification (v1.0.0)](https://fiss.vorozhko.ru/v1.0.0/llms.txt)
   Read when: creating or modifying the intellectual space structure and verifying conformance.
 - [Standard Specification (GitHub Mirror)](https://github.com/AndreyVorozhko/fiss/blob/v1.0.0/llms.txt)
-  Read when: недоступен https://fiss.vorozhko.ru или работа ведётся в автономном окружении.
+  Read when: недоступен https://fiss.vorozhko.ru.
 - [Deterministic FISS Rules](knowledge/subject/rules.md)
   Read when: implementing, extending, or testing linter validation rules.
 - [Project Architecture & Toolchain](knowledge/project/architecture.md)
