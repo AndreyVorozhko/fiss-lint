@@ -117,7 +117,7 @@ Every user story and its constituent tasks follow a strict seven-stage lifecycle
      5. **Open Questions:** (`open-questions-maintain`);
      6. **Subject Terminology:** (`glossary-maintain`);
      7. **Project Terminology:** (`glossary-maintain`).
-   - Classify all outcomes in `FISS/state/fiss-handoff.md` (`Capture here`, `Delegate`, `No persistence`) per `fiss-maintain`.
+   - Classify all outcomes in `FISS/state/fiss-handoff.md` (`Capture here`, `No persistence`) per `fiss-maintain`.
    - **Preservation of Operational Artifacts in Taiga:** Ensure that all operational artifacts (statement, specification, plan, off-track, review rules) created during the task lifecycle are authored in Russian and preserved in Taiga in a convenient form — as comments or attachments to the User Story or relevant tasks. Referencing `_currenttask/` in FISS, handoffs, or commit messages is strictly prohibited.
    - Perform final structural and semantic validation of the intellectual space using `fiss-validate`.
    - Close the handoff gate and transition state to `synchronized` via `fiss-maintain`.

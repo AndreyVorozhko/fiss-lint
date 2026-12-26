@@ -1,6 +1,9 @@
 # Продуктовая дорожная карта и циклы обратной связи
 
-Derived from: [Project Workflow](../../knowledge/project/workflow.md), [Semantic Versioning](../../knowledge/project/versioning.md), [README](../../../README.md)
+Derived from:
+- [Project Workflow](../../knowledge/project/workflow.md)
+- [Semantic Versioning](../../knowledge/project/versioning.md)
+- [README](../../../README.md)
 
 Ментальная модель предназначена для Product Owner и описывает пользовательские персоны, циклы обратной связи и продуктовые горизонты развития инструмента `fiss-lint`.
 

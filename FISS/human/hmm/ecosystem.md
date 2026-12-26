@@ -1,6 +1,9 @@
 # Экосистемная модель FISS (Триединство инструментов)
 
-Derived from: [BOOTSTRAP](../../BOOTSTRAP.md), [Project Architecture](../../knowledge/project/architecture.md), [README](../../../README.md)
+Derived from:
+- [BOOTSTRAP](../../BOOTSTRAP.md)
+- [Project Architecture](../../knowledge/project/architecture.md)
+- [README](../../../README.md)
 
 Ментальная модель предназначена для Product Owner и объясняет синергию и строгое разделение обязанностей между компонентами экосистемы стандарта FISS v1.0.0.
 

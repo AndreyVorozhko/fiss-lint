@@ -10,7 +10,7 @@ The utility verifies the physical structure of the `FISS/` directory, the integr
 
 ## Features
 
-- **Deterministic FISS v1.0.0 Rule Coverage:** 18 mechanical validation rules (`FISS-R001` through `FISS-R018`) spanning root structure, navigation, overrides, link integrity, domain classification, and agent entry points.
+- **Deterministic FISS v1.0.0 Rule Coverage:** 18 mechanical validation rules (`FISS-R001` through `FISS-R018`) spanning root structure, navigation, overrides, link integrity, domain classification, agent entry points, and recommended file size.
 - **Machine-Readable Diagnostics:** Structured JSON output (`--format json`) with injected SemVer version in the `summary` block for CI/CD pipelines and automated tooling.
 - **Strict Verification Mode (`--strict`):** Escalates any warning (`Warning`) to a non-zero exit code `1`.
 - **Zero Runtime Dependencies:** Pure Go compiled without CGO (`CGO_ENABLED=0`).
@@ -167,7 +167,7 @@ When no violations are detected, the `issues` array is empty and summary counter
 
 ## Deterministic Rules Catalog (FISS-R001 — FISS-R018)
 
-`fiss-lint` enforces 18 deterministic rules defined in the FISS v1.0.0 specification:
+`fiss-lint` documents 18 deterministic rules defined in the FISS v1.0.0 specification:
 
 | Rule ID | Severity | Category | Normative Requirement |
 |---|---|---|---|
@@ -176,19 +176,19 @@ When no violations are detected, the `issues` array is empty and summary counter
 | `FISS-R003` | Error | Navigation | `FISS/INDEX.md` MUST contain a link targeting `BOOTSTRAP.md`. |
 | `FISS-R004` | Error | Navigation | The link to `BOOTSTRAP.md` MUST have an attached read condition requiring reading before project work. |
 | `FISS-R005` | Error | Syntax | Every navigation entry in any `INDEX.md` MUST follow the two-line format (`- [Title](target.md)` + `  Read when: condition`). The marker MUST NOT be localized or overridden. |
-| `FISS-R006` | Error | Link Integrity | Every relative link in an index MUST resolve to an existing physical `.md` file or `INDEX.md` of a composite area. Links to bare directories without `INDEX.md` are prohibited. |
+| `FISS-R006` | Error | Link Integrity | Every local link in an index MUST resolve to an existing physical `.md` file or `INDEX.md` of a composite area; bare directories without `INDEX.md` are prohibited. External HTTP(S) links are permitted in the two-line `Read when:` format. Non-Markdown assets MUST be referenced via a wrapper `.md` document (with `Derived from:` when the asset is derived). |
 | `FISS-R007` | Error | Topology | A composite area (a directory representing an area referenced in navigation) MUST contain its own `INDEX.md`. |
 | `FISS-R008` | Error | Topology | Every used area MUST be reachable from `FISS/INDEX.md` through indexes. Isolated (orphan) files are flagged. |
-| `FISS-R009` | Error | Overrides Entry | If `FISS/overrides/` exists, it MUST contain `INDEX.md`, and `FISS/INDEX.md` MUST link to `FISS/overrides/INDEX.md` with a read condition requiring it before skill use. |
+| `FISS-R009` | Error | Overrides Entry | If `FISS/overrides/` exists, it MUST be a composite area with `INDEX.md`, and `FISS/INDEX.md` MUST link to `FISS/overrides/INDEX.md` with a read condition requiring it before using any external mechanism (including agent skills). |
 | `FISS-R010` | Error | Agent Entry | If `AGENTS.md` (or root agent instruction file) exists in the project root, it MUST direct agents to `FISS/INDEX.md` without duplicating space content. |
 | `FISS-R011` | Warning | Standard Reference | `FISS/INDEX.md` SHOULD contain a reference to the official standard website (`https://fiss.vorozhko.ru`) or official GitHub mirror (`https://github.com/AndreyVorozhko/fiss`). |
-| `FISS-R012` | Error | Knowledge Partitioning | If `FISS/knowledge/` exists, it MUST function strictly as a container grouping `subject` and/or `project` areas. Loose files directly in `FISS/knowledge/` are prohibited. |
-| `FISS-R013` | Error | Human Partitioning | If `FISS/human/` exists, it MUST function strictly as a container grouping `knowledge` and/or `hmm` areas. Loose files directly in `FISS/human/` are prohibited. |
+| `FISS-R012` | Error | Knowledge Partitioning | If `FISS/knowledge/` exists, it MUST function strictly as a container grouping `subject` (`subject/` or `subject.md`) and/or `project` (`project/` or `project.md`) areas. Subdirectories may act as composite areas or containers. Loose files directly in `FISS/knowledge/` are prohibited. |
+| `FISS-R013` | Error | Human Partitioning | If `FISS/human/` exists, it MUST function strictly as a container grouping `knowledge` (`knowledge/` or `knowledge.md`) and/or `hmm` (`hmm/` or `hmm.md`) areas. Subdirectories may act as composite areas or containers. Loose files directly in `FISS/human/` are prohibited. |
 | `FISS-R014` | Error | State Registry | Registries of state items in `FISS/state/` (such as ADRs, risks, open questions) MUST NOT be scattered loosely; they MUST be structured as composite areas with `INDEX.md` or consolidated single files. |
-| `FISS-R015` | Error | Derivation Syntax | Derived knowledge MUST use the exact non-localized marker `Derived from:` followed by Markdown links to source materials. Local links MUST resolve to existing physical files. |
-| `FISS-R016` | Error | HMM Derivation | Every content material in `FISS/human/hmm/` (and `FISS/human/hmm.md`) MUST be explicitly marked as derived (`Derived from:`) and link to source materials. |
-| `FISS-R017` | Error | Override Routing | Override navigation in `FISS/overrides/` MUST be organized by the subject of a rule, NOT by tool or skill name. |
-| `FISS-R018` | Error | Handoff Validity | The resolved FISS handoff record MUST declare a valid `fiss synchronization` state (`synchronized`, `pending`, or `unresolved`) and identify the current work item. |
+| `FISS-R015` | Error | Derivation Syntax | Derived knowledge MUST use the exact non-localized marker `Derived from:` as a dedicated line or block followed by a Markdown link or list of Markdown links. Local source links MUST resolve to existing physical files (external links are not verified locally). |
+| `FISS-R016` | Error | HMM Derivation | Every content material in `FISS/human/hmm/` (and `FISS/human/hmm.md`) MUST be explicitly marked as derived (`Derived from:`) and link to source materials; non-Markdown assets use a wrapper `.md` document with `Derived from:`. |
+| `FISS-R017` | Warning | File Size | Markdown files inside `FISS/` SHOULD NOT exceed 32 KiB (32,768 bytes) to keep agent context focused and encourage splitting large single-file areas into composite areas. |
+| `FISS-R018` | Error | Handoff Validity | The resolved FISS handoff state artifact (not an operational task artifact) MUST declare a valid `fiss synchronization` state (`synchronized`, `pending`, or `unresolved`) and identify the current work item. |
 
 ---
 

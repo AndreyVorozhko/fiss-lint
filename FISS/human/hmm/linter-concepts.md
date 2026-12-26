@@ -1,6 +1,9 @@
 # Концептуальная модель линтера (fiss-lint)
 
-Derived from: [INDEX](../../INDEX.md), [BOOTSTRAP](../../BOOTSTRAP.md), [Project Architecture](../../knowledge/project/architecture.md)
+Derived from:
+- [INDEX](../../INDEX.md)
+- [BOOTSTRAP](../../BOOTSTRAP.md)
+- [Project Architecture](../../knowledge/project/architecture.md)
 
 Ментальная модель предназначена для Product Owner и стейкхолдеров проекта, определяя базовую концепцию, ключевые предпосылки, архитектурные компромиссы и границы применимости инструмента `fiss-lint`.
 

@@ -328,9 +328,18 @@ func checkCompositeAreas(projectRoot string, report *model.Report) error {
 	})
 }
 
+// hasOverridesTriggerCondition reports whether an override entry-point read condition
+// requires consulting overrides before using any external mechanism (including agent skills).
+func hasOverridesTriggerCondition(condText string) bool {
+	lower := strings.ToLower(condText)
+	return strings.Contains(lower, "external mechanism") ||
+		strings.Contains(lower, "skill")
+}
+
 // checkOverridesRule validates rule FISS-R009:
 // If FISS/overrides/ exists, it MUST contain INDEX.md, and FISS/INDEX.md MUST link
-// to FISS/overrides/INDEX.md with a read condition requiring it before skill use.
+// to FISS/overrides/INDEX.md with a read condition requiring it before using any
+// external mechanism (including agent skills).
 func checkOverridesRule(projectRoot string, report *model.Report) error {
 	if projectRoot == "" {
 		projectRoot = "."
@@ -404,9 +413,9 @@ func checkOverridesRule(projectRoot string, report *model.Report) error {
 		return nil
 	}
 
-	// 3. Read condition MUST require reading before skill use (contain "skill" case-insensitively)
+	// 3. Read condition MUST require reading before using any external mechanism (including agent skills)
 	condText := extractConditionText(*overrideEntry)
-	if !strings.Contains(strings.ToLower(condText), "skill") {
+	if !hasOverridesTriggerCondition(condText) {
 		line := overrideEntry.Line
 		if overrideEntry.NextLineNum > 0 {
 			line = overrideEntry.NextLineNum
@@ -416,7 +425,7 @@ func checkOverridesRule(projectRoot string, report *model.Report) error {
 			Severity: model.SeverityError,
 			FilePath: "FISS/INDEX.md",
 			Line:     line,
-			Message:  "read condition for overrides must require reading before skill usage",
+			Message:  "read condition for overrides must require reading before using any external mechanism (including agent skills)",
 		})
 	}
 

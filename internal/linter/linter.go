@@ -73,5 +73,10 @@ func (l *Linter) Lint(projectRoot string) (*model.Report, error) {
 		}
 	}
 
+	// Rule FISS-R017: Recommended maximum Markdown file size (32 KiB) inside FISS/.
+	if err := checkFileSize(projectRoot, report); err != nil {
+		return nil, err
+	}
+
 	return report, nil
 }

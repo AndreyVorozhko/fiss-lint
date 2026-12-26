@@ -29,6 +29,7 @@ fiss-lint/
 │   ├── model/                # Core domain types (Issue, Report, Severity, BuildInfo)
 │   └── linter/               # Rule evaluation engine, file checks, and nav parsing
 │       ├── agents.go         # Agent instruction file discovery and FISS-R010 directive validation (AGENTS.md, CLAUDE.md, .cursorrules, QWEN.md)
+│       ├── filesize.go       # Recommended maximum Markdown file size check (FISS-R017, 32 KiB)
 │       ├── integrity.go      # Link integrity, case-sensitive FS checks, bare directories (FISS-R006)
 │       ├── linter.go         # Core engine and sequential pipeline orchestration
 │       ├── links.go          # Root index link checks (FISS-R003, FISS-R011)
@@ -49,12 +50,12 @@ The validation engine (`internal/linter`) executes a sequential, deterministic p
   3. `checkIndexLinks` (`FISS-R003`, `FISS-R011`): Scans `FISS/INDEX.md` for mandatory link to `BOOTSTRAP.md` (`FISS-R003`, Error) and recommended link to the official standard website or official GitHub mirror (`FISS-R011`, Warning).
   4. `validateAllIndexes` (`FISS-R004`, `FISS-R005`, `FISS-R006`): Recursively traverses `FISS/` discovering all `INDEX.md` files via `filepath.WalkDir`.
      - **Navigation Syntax:** Uses `bufio.Scanner` to parse two-line navigation entries (`- [Title](target)\n  Read when: condition`) without regular expressions. Enforces exact two-space indentation, non-empty condition text, and the strict canonical English marker `Read when: ` without localization (`FISS-R005`, Error). In root `FISS/INDEX.md`, additionally verifies that the link targeting `BOOTSTRAP.md` is accompanied by an attached valid `Read when` condition (`FISS-R004`, Error).
-     - **Link Integrity:** Calls `validateIndexLinksIntegrity` for each index (`FISS-R006`, Error). Resolves relative links relative to the containing directory of each `INDEX.md`, strips `#anchor` and `?query` fragments, excludes external URLs (`http://`, `https://`, `mailto:`, `ftp://`), enforces case-sensitive filesystem existence checks component-by-component via `os.ReadDir` (`checkPathExistsCaseSensitive`, resolving `[RISK-002]`), mandates `.md` extension on file targets, and requires `INDEX.md` within targeted directories, strictly prohibiting bare directories.
+     - **Link Integrity:** Calls `validateIndexLinksIntegrity` for each index (`FISS-R006`, Error). Resolves local relative links relative to the containing directory of each `INDEX.md`, strips `#anchor` and `?query` fragments, skips external HTTP(S)/URL schemes (allowed in two-line `Read when:` format), enforces case-sensitive filesystem existence checks component-by-component via `os.ReadDir` (`checkPathExistsCaseSensitive`, resolving `[RISK-002]`), mandates `.md` extension on local file targets, and requires `INDEX.md` within targeted directories, strictly prohibiting bare directories.
   5. `validateTopology` (`FISS-R007`, `FISS-R008`, `FISS-R009`): Executes navigation graph traversal and reachability checks via `internal/linter/topology.go`.
      - **Navigation Graph Traversal:** Starting from `FISS/INDEX.md`, traverses all child indexes using BFS. Prevents infinite recursion from cyclic links or symlink loops by tracking visited relative indexes (`visitedIndexes`) and physical directories via `filepath.EvalSymlinks` (`visitedRealPaths`, resolving `[RISK-003]`).
      - **Reachability & Orphan Detection (`FISS-R008`, Error):** Collects all physical `.md` files in `FISS/` via `filepath.WalkDir` (excluding root `FISS/INDEX.md` and `FISS/BOOTSTRAP.md` governed by `FISS-R002`) and reports any unreachable files as orphans.
      - **Composite Area Validation (`FISS-R007`, Error):** Verifies that all directories referenced as navigation targets contain their own `INDEX.md`.
-     - **Overrides Validation (`FISS-R009`, Error):** If `FISS/overrides/` directory exists, verifies that it contains `INDEX.md`, root `FISS/INDEX.md` links to it, and the link has an attached read condition requiring review before skill usage (case-insensitively containing `skill`).
+     - **Overrides Validation (`FISS-R009`, Error):** If `FISS/overrides/` directory exists, verifies that it contains `INDEX.md`, root `FISS/INDEX.md` links to it, and the link has an attached read condition requiring review before using any external mechanism (including agent skills; case-insensitively matching `external mechanism` or `skill`).
   6. `checkAgentInstructions` (`FISS-R010`): Scans the project root for known agent instruction files (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `QWEN.md`).
      - If no candidate files exist, the check passes cleanly without issues.
      - If any candidate file exists, verifies that it contains a directive or Markdown link targeting `FISS/INDEX.md` (or `FISS/`). If omitted, reports `FISS-R010` (Error).
@@ -66,13 +67,14 @@ The validation engine (`internal/linter`) executes a sequential, deterministic p
 - `FISS-R003` (Error): `FISS/INDEX.md` must contain a link targeting `BOOTSTRAP.md`.
 - `FISS-R004` (Error): `FISS/INDEX.md` link to `BOOTSTRAP.md` must have an attached read condition requiring reading before project work.
 - `FISS-R005` (Error): Every navigation entry in any `INDEX.md` must follow the two-line format: `- [Title](path)` followed by `  Read when: <condition>` (exact non-localized marker, 2 spaces indentation, non-empty condition text).
-- `FISS-R006` (Error): Every relative link in an index must resolve to an existing physical `.md` file or `INDEX.md` of a composite area. Links to bare directories without `INDEX.md` are prohibited.
+- `FISS-R006` (Error): Every local link in an index must resolve to an existing physical `.md` file or `INDEX.md` of a composite area; bare directories without `INDEX.md` are prohibited. External HTTP(S) links are allowed in the two-line `Read when:` format.
 - `FISS-R007` (Error): A composite area referenced in navigation MUST contain its own `INDEX.md`.
 - `FISS-R008` (Error): Every `.md` file inside `FISS/` (except root index and bootstrap) MUST be reachable from `FISS/INDEX.md` through indexes. Unreachable files (orphans) are prohibited.
-- `FISS-R009` (Error): If `FISS/overrides/` exists, it MUST contain `INDEX.md`, root `FISS/INDEX.md` MUST link to it, and the link MUST require reading before skill use (`skill`).
+- `FISS-R009` (Error): If `FISS/overrides/` exists, it MUST contain `INDEX.md`, root `FISS/INDEX.md` MUST link to it, and the link MUST require reading before using any external mechanism (including agent skills).
 - `FISS-R010` (Error): If `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, or `QWEN.md` exists in project root, it MUST direct agents to `FISS/INDEX.md`.
 - `FISS-R011` (Warning): `FISS/INDEX.md` should contain a reference to the official standard website (`https://fiss.vorozhko.ru`) or official GitHub mirror (`https://github.com/AndreyVorozhko/fiss`).
-*(Subsequent rules FISS-R012–R018 are scheduled for implementation in upcoming stories).*
+- `FISS-R017` (Warning): Markdown files inside `FISS/` should not exceed 32 KiB (32,768 bytes) to keep agent context focused and encourage decomposing large files into composite areas (`internal/linter/filesize.go`).
+*(Subsequent rules FISS-R012–R016 and FISS-R018 are scheduled for implementation in upcoming stories).*
 
 ## CLI Interface & Behavior
 - **Invocation:** `fiss-lint [flags] [target_path]`
@@ -106,7 +108,7 @@ The validation engine (`internal/linter`) executes a sequential, deterministic p
    - Combines mechanical and semantic findings into a unified report and structured diagnostic payload.
 3. **`fiss-maintain` (Agent Skill)**:
    - Operational mutator and continuity orchestrator.
-   - Preserves knowledge continuity across task boundaries, classifies durable outcomes (`Capture here`, `Delegate`, `No persistence`).
+   - Preserves knowledge continuity across task boundaries, classifies durable outcomes (`Capture here`, `No persistence`).
    - Enforces the post-mutation verification gate by running `fiss-lint --strict <workspace>` before allowing task synchronization (`fiss synchronization: synchronized`).
 
 ### Autonomous Discovery Protocol
